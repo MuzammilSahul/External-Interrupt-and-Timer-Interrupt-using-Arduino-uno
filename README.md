@@ -45,12 +45,47 @@ Confirm that pressing the push button immediately triggers the external interrup
 Confirm that the timer interrupt executes periodically without polling.
 Record the observations.
 ## Program
-To upload
-Observation
-Activity	Expected Output
-Board Powered ON	System initializes
-Push Button Pressed	External ISR executes immediately
-Timer Running	Timer ISR executes periodically
-LED	Toggles/blinks according to ISR
+```
+
+const int interruptPin = 2;
+volatile bool ledState = false;
+volatile unsigned long lastDebounceTime = 0; 
+const unsigned long debounceDelay = 250;
+
+void toggleLedISR() {
+  unsigned long currentTime = millis();
+  
+  if ((currentTime - lastDebounceTime) > debounceDelay) {
+    ledState = !ledState;
+    digitalWrite(LED_BUILTIN, ledState ? HIGH : LOW);
+    
+    lastDebounceTime = currentTime;
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+
+  pinMode(LED_BUILTIN, OUTPUT);
+  digitalWrite(LED_BUILTIN, LOW); 
+
+  pinMode(interruptPin, INPUT_PULLUP);
+  
+  attachInterrupt(digitalPinToInterrupt(interruptPin), toggleLedISR, FALLING);
+
+  Serial.println("Arduino ready! Press the button on Pin 2 to toggle the LED.");
+}
+
+void loop() {
+
+}
+```
+
+<img width="578" height="1180" alt="image" src="https://github.com/user-attachments/assets/a7074070-0999-4c6b-8c98-db49d52f0dfc" />
+
+## Observation
+
+<img width="562" height="261" alt="image" src="https://github.com/user-attachments/assets/7521d854-7461-427e-b147-6fb155f52757" />
+
 ## Result
 The External Interrupt and Timer Interrupt were successfully implemented using the Arduino UNO. The external interrupt responded immediately to the push button event, while the timer interrupt executed periodically, demonstrating efficient interrupt-driven programming without continuous polling.
